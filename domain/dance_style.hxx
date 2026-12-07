@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include <odb/core.hxx>
+#include <odb/nullable.hxx>
 
 #pragma db object table("dance_style")
 class DanceStyle {
@@ -10,7 +11,7 @@ public:
     // Геттеры
     long getId() const { return id_; }
     const std::string& getName() const { return name_; }
-    const std::string& getCategory() const { return category_; }
+    const odb::nullable<std::string>& getCategory() const { return category_; }
     bool getIsPair() const { return is_pair_; }
 
     // Сеттеры

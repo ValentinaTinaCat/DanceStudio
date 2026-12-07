@@ -1,78 +1,74 @@
 cmake_minimum_required(VERSION 3.20)
-
 project(database_tests)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-include(FetchContent)
+find_package(GTest REQUIRED)
+find_package(PostgreSQL REQUIRED)
 
-# Подключаем GoogleTest
-FetchContent_Declare(
-        googletest
-        URL https://github.com/google/googletest/archive/refs/tags/v1.17.0.zip
+# Список сущностей (имена файлов без .hxx)
+set(ENTITIES client trainer schedule dance_style booking trainerstyles)
+
+# Путь к папке domain относительно test/
+set(DOMAIN_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../domain")
+
+# Список сгенерированных файлов
+set(ODB_SOURCES "")
+set(ODB_HEADERS "")
+
+foreach(entity ${ENTITIES})
+    set(HXX_FILE "${DOMAIN_DIR}/${entity}.hxx")
+    set(CXX_FILE "${DOMAIN_DIR}/${entity}-odb.cxx")
+    set(HXX_GEN "${DOMAIN_DIR}/${entity}-odb.hxx")
+    
+    # Добавляем в список
+    list(APPEND ODB_SOURCES "${CXX_FILE}")
+    list(APPEND ODB_HEADERS "${HXX_GEN}")
+
+    # Кастомная команда: генерация ODB-файла
+    add_custom_command(
+        OUTPUT "${CXX_FILE}" "${HXX_GEN}"
+        COMMAND odb -d pgsql --std c++17 --generate-query --generate-schema --output-dir "${DOMAIN_DIR}" "${HXX_FILE}"
+        DEPENDS "${HXX_FILE}"
+        COMMENT "Generating ODB code for ${entity}.hxx"
+    )
+endforeach()
+
+# Создаём библиотеку из ваших репозиториев + сгенерированных файлов
+file(GLOB REPO_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/../service/*_repository.cpp")
+
+add_library(database_repos
+    ${REPO_SOURCES}
+    ../repository/Database.cpp
+    ${ODB_SOURCES}
 )
-set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
-FetchContent_MakeAvailable(googletest)
+
+# Указываем, где искать заголовки
+target_include_directories(database_repos PUBLIC 
+    ${DOMAIN_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/../service
+    ${CMAKE_CURRENT_SOURCE_DIR}/../repository
+)
+
+# Линкуем ODB и PostgreSQL
+target_link_libraries(database_repos PUBLIC 
+    odb 
+    odb-pgsql
+    ${PostgreSQL_LIBRARIES}
+)
+
+# Собираем тесты
+add_executable(repository_tests 
+    tests.cpp
+)
+
+target_link_libraries(repository_tests PRIVATE 
+    database_repos
+    GTest::gtest
+    GTest::gtest_main
+)
 
 enable_testing()
-
-# ==============================================================================
-# СБОРКА БИБЛИОТЕКИ РЕПОЗИТОРИЕВ (СЕРВИСНЫЙ СЛОЙ)
-# ==============================================================================
-
-# Добавляем исходники репозиториев и сгенерированные файлы ODB.
-# ВАЖНО: Если у вас файлы ODB называются иначе (например, .ixx или .cpp), 
-# замените расширения ниже на ваши.
-add_library(database_repos
-        service/client_repository.cpp
-        service/dance_style_repository.cpp
-        service/booking_repository.cpp
-        
-        # Сгенерированные ODB файлы (раскомментируйте и поправьте пути, если они есть)
-        # service/client-odb.cxx
-        # service/dance_style-odb.cxx
-        # service/booking-odb.cxx
-)
-
-# Указываем CMake, где искать заголовочные файлы
-target_include_directories(database_repos PUBLIC 
-        "${CMAKE_CURRENT_SOURCE_DIR}/service"
-        # Если ODB и Boost не в системных путях, добавьте их сюда:
-        # "C:/путь/к/odb/include"
-        # "C:/путь/к/boost"
-)
-
-# Линкуем библиотеки ODB и PostgreSQL.
-# Если CMake их не находит, вам нужно будет прописать target_link_directories
-# с путями к вашим .lib файлам (например, "C:/ODB/lib64").
-target_link_libraries(database_repos PUBLIC 
-        odb 
-        odb-pgsql
-)
-
-# ==============================================================================
-# СБОРКА ТЕСТОВ
-# ==============================================================================
-
-# Обратите внимание: файл лежит в папке test, а внутри него уже есть #include "../service/..."
-add_executable(repository_tests 
-        test/tests.cpp
-)
-
-# Привязываем тесты к библиотеке и GoogleTest
-target_link_libraries(repository_tests PRIVATE 
-        database_repos
-        GTest::gtest
-        GTest::gtest_main
-)
-
-# Настройка для MinGW (чтобы DLL-ки находились при запуске тестов)
 include(GoogleTest)
-if (MINGW)
-    get_filename_component(MINGW_RUNTIME_DIRECTORY "${CMAKE_CXX_COMPILER}" DIRECTORY)
-    set_property(TARGET repository_tests PROPERTY TEST_LAUNCHER
-            "${CMAKE_COMMAND};-E;env;PATH=${MINGW_RUNTIME_DIRECTORY}")
-endif ()
-
 gtest_discover_tests(repository_tests)

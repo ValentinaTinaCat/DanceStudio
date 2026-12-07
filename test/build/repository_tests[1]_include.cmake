@@ -1,0 +1,5 @@
+if(EXISTS "/mnt/c/Users/Demch/STP/DanceStudio/test/build/repository_tests[1]_tests.cmake")
+  include("/mnt/c/Users/Demch/STP/DanceStudio/test/build/repository_tests[1]_tests.cmake")
+else()
+  add_test(repository_tests_NOT_BUILT repository_tests_NOT_BUILT)
+endif()

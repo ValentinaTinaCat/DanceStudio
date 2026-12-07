@@ -1,0 +1,7 @@
+# Hashes of file build rules.
+e884a32e71c0734b802068f68b5d7bbb /mnt/c/Users/Demch/STP/DanceStudio/domain/booking-odb.cxx
+f38b186576cddca85f869d05f2ce5c73 /mnt/c/Users/Demch/STP/DanceStudio/domain/client-odb.cxx
+2b29937a55190ab25f88995c178c6147 /mnt/c/Users/Demch/STP/DanceStudio/domain/dance_style-odb.cxx
+dd66b0dac6e1dd48a1c16f0ab3399f09 /mnt/c/Users/Demch/STP/DanceStudio/domain/schedule-odb.cxx
+b928bb2e9c3cb91bcfb69fccef96d74b /mnt/c/Users/Demch/STP/DanceStudio/domain/trainer-odb.cxx
+6d69bc4b7af972ddc2e82fdaa5e3e998 /mnt/c/Users/Demch/STP/DanceStudio/domain/trainerstyles-odb.cxx

@@ -1,0 +1,5 @@
+/mnt/c/Users/Demch/STP/DanceStudio/test/build/CMakeFiles/database_repos.dir
+/mnt/c/Users/Demch/STP/DanceStudio/test/build/CMakeFiles/repository_tests.dir
+/mnt/c/Users/Demch/STP/DanceStudio/test/build/CMakeFiles/test.dir
+/mnt/c/Users/Demch/STP/DanceStudio/test/build/CMakeFiles/edit_cache.dir
+/mnt/c/Users/Demch/STP/DanceStudio/test/build/CMakeFiles/rebuild_cache.dir

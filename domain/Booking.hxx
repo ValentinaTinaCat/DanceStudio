@@ -8,6 +8,13 @@
 #include "client.hxx"
 #include "schedule.hxx" 
 
+#pragma db value
+class BookingId {
+public:
+    long clientId = 0;
+    long scheduleId = 0;
+};
+
 #pragma db object table("booking")
 class Booking {
 public:
@@ -50,7 +57,7 @@ public:
     }
     
     bool getPayed() const { 
-        return payed_.get(false); 
+        return payed_.get(); 
     }
 
     bool isPayedNull() const {
@@ -60,11 +67,8 @@ public:
 private:
     friend class odb::access;
 
-    #pragma db id column("client_id")
-    std::shared_ptr<Client> client_;
-
-    #pragma db id column("schedule_id")
-    std::shared_ptr<Schedule> schedule_;
+    #pragma db id
+    BookingId id_;
 
     #pragma db column("status") type("VARCHAR(50)") not_null default("Запись")
     std::string status_ = "Запись";

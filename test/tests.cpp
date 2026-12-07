@@ -20,9 +20,8 @@ protected:
 
     void SetUp() override {
         try {
-            // ⚠️ ВПИШИТЕ ВАШИ ДАННЫЕ ДЛЯ ПОДКЛЮЧЕНИЯ К БД
             db = std::make_shared<odb::pgsql::database>(
-                "dbname=ds_STP_schema user=postgres password=ВАШ_ПАРОЛЬ host=localhost port=5432"
+                "dbname=ds_stp_schema user=postgres password=postgres host=localhost port=5432"
             );
             clientRepo = std::make_unique<ClientRepository>(*db);
             styleRepo = std::make_unique<DanceStyleRepository>(*db);
